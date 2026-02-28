@@ -1,0 +1,707 @@
+	<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bridge-les: Antwoorden op 1♣ en 1♦ (5-kaart hoog)</title>
+  <style>
+    :root{ --bg:#ffffff; --card:#f6f7f9; --text:#1b1f24; --muted:#586069; --line:#d9dde3; --accent:#1f8470; --red:#c21f1f; }
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    header{ padding:20px 16px; border-bottom:1px solid var(--line); }
+    header h1{ margin:0 0 6px; font-size:20px; }
+    header p{ margin:0; color:var(--muted); font-size:14px; }
+
+    main{ max-width:900px; margin:0 auto; padding:16px; display:grid; gap:12px; }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    h2{ margin:0 0 8px; font-size:16px; }
+    ul{ margin:8px 0 0; padding-left:18px; }
+    li{ margin:6px 0; }
+    .pill{ display:inline-block; padding:2px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; font-size:12px; }
+
+    .rule{ border-left:4px solid var(--accent); padding-left:10px; }
+    .q{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .q h3{ margin:0 0 6px; font-size:14px; }
+
+    .choices{ display:grid; gap:8px; margin-top:10px; }
+    button{ width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:14px; }
+    button:hover{ border-color:#b7c0cc; }
+    button:disabled{ opacity:.75; cursor:default; }
+
+    .feedback{ margin-top:8px; font-size:13px; color:var(--muted); }
+    .ok{ color:#0b6b3a; font-weight:600; }
+    .no{ color:#9b1c1c; font-weight:600; }
+
+    footer{ padding:18px 16px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+    code{ background:#fff; border:1px solid var(--line); padding:1px 6px; border-radius:8px; }
+
+    .red{ color:var(--red); }
+    .suit{ font-size:18px; line-height:1; }
+
+    /* Kaart-tegels */
+    .cardRow{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px; }
+    .cardChip{
+      width:38px; height:52px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 1px 0 rgba(0,0,0,.03);
+      font-weight:700;
+    }
+    .cardRank{ font-size:14px; line-height:1; }
+    .cardSuit{ font-size:16px; line-height:1; margin-top:4px; }
+
+    /* Open input rij */
+    #openAnswerBlock{ display:none; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<header style="text-align:center;">
+    <h1>Bridge-les: antwoorden op <span class="pill">1♣</span> en <span class="pill">1<span class="red">♦</span></span> (5-kaart hoog)</h1>
+  <p>Oefenen met echte kaarten. Elke vraag heeft een <b>wisselende</b> hand.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1) Regels uit jouw schema</h2>
+    <div class="rule">
+      <ul>
+        <li><b>0–5 punten</b> → meestal <code>pas</code>.</li>
+        <li><b>Na 1♣ of 1<span class="red">♦</span>:</b> met <b>4+ <span class="red">♥</span>/♠</b> bied je <code>1<span class="red">♥</span></code>/<code>1♠</code> (<span class="red">♥</span> vóór ♠).</li>
+        <li><b>SA</b> bij evenwichtige verdeling:
+          <ul>
+            <li><code>1SA</code> = <b>6–9 punten</b></li>
+            <li><code>2SA</code> = <b>10–11 punten</b> (bij 1<span class="red">♦</span> alleen als je ook 4+ <span class="red">♦</span> hebt)</li>
+            <li><code>3SA</code> = <b>12+ punten</b> (bij 1<span class="red">♦</span> alleen als je ook 4+ <span class="red">♦</span> hebt)</li>
+          </ul>
+        </li>
+        <li><b>Steunbod minor:</b>
+          <ul>
+            <li>Na <code>1♣</code>: steun ♣ met <b>5+ ♣</b> → <code>2♣</code> (6–9) / <code>3♣</code> (10–11)</li>
+            <li>Na <code>1<span class="red">♦</span></code>: steun <span class="red">♦</span> met <b>4+ <span class="red">♦</span></b> → <code>2<span class="red">♦</span></code> (6–9). Met <b>5+ <span class="red">♦</span></b> en <b>onevenwichtige</b> hand → <code>3<span class="red">♦</span></code> (10–11)</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2) Oefenen (vragen + score)</h2>
+
+    <div class="rule">
+      <ul>
+        <li>Kies <b>Meerkeuze</b> of <b>Open vraag</b>.</li>
+        <li>Je ziet <b>punten + echte kaarten</b> per kleur.</li>
+        <li>Notatie: <b>A H V B 10</b> (A=4, H=3, V=2, B=1).</li>
+      </ul>
+    </div>
+
+    <div style="display:grid; gap:10px; margin-top:10px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span class="pill">Modus:</span>
+        <button id="modeMC" type="button" aria-pressed="true" style="width:auto;">Meerkeuze</button>
+        <button id="modeOpen" type="button" aria-pressed="false" style="width:auto;">Open vraag</button>
+
+        <span class="pill" style="margin-left:10px;">Opening:</span>
+        <button id="fAll" type="button" aria-pressed="true" style="width:auto;">Allebei</button>
+        <button id="fC" type="button" aria-pressed="false" style="width:auto;">Alleen 1♣</button>
+        <button id="fD" type="button" aria-pressed="false" style="width:auto;">Alleen 1<span class="red">♦</span></button>
+
+        <span class="pill" id="scorePill" style="margin-left:auto;">Score: 0/0</span>
+      </div>
+
+      <div class="q" id="practice">
+        <h3 id="qTitle">Klik op Start.</h3>
+        <div class="feedback" id="qHint">Je ziet straks punten en echte kaarten. Kies dan het beste bod.</div>
+
+        <div class="choices" id="choices"></div>
+
+        <div id="openAnswerBlock">
+          <input id="openInput" type="text" inputmode="text" autocomplete="off"
+                 placeholder="Typ je bod (bijv. 1♥, 1h, 1 harten, 2 klaver, 1SA)"
+                 style="padding:10px 12px; width:min(520px,100%); border:1px solid #d9dde3; border-radius:10px; font-size:14px;" />
+          <button id="checkOpenBtn" type="button" style="width:auto;">Controleer</button>
+        </div>
+
+        <div class="feedback" id="fb"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button id="startBtn" type="button" style="width:auto;">Start</button>
+          <button id="nextBtn" type="button" style="width:auto;" disabled>Volgende</button>
+          <button id="resetBtn" type="button" style="width:auto;" disabled>Reset score</button>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3>Extra drill</h3>
+        <div class="feedback">Beantwoord 10 vragen achter elkaar. Aan het eind zie je je resultaat.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button id="drillBtn" type="button" style="width:auto;">Start 10-vragen drill</button>
+          <span class="pill" id="drillPill">Drill: -</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="padding:16px; text-align:center; color:#586069; font-size:13px; border-top:1px solid #d9dde3;">
+  Auteur: Pim Frikken – versie 0.1 – <span id="buildDate"></span><br><a href="mailto:bridgecoach@ziggo.nl" style="color:#F48C00; font-weight:600; text-decoration:underline;">bridgecoach@ziggo.nl</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  function colorSuitsHTML(text){
+    return String(text)
+      .split('♥').join('<span class="red">♥</span>')
+      .split('♦').join('<span class="red">♦</span>');
+  }
+
+  const bank = [
+    {o:'1♣', p:8,  ans:'1♥', why:'Met 4+ ♥ bied je 1♥.'},
+    {o:'1♣', p:7,  ans:'1♠', why:'Met 4+ ♠ bied je 1♠.'},
+    {o:'1♣', p:6,  ans:'1SA', why:'Evenwichtig en geen 4-kaart major: 1SA (6–9).'},
+    {o:'1♣', p:9,  ans:'1SA', why:'Evenwichtig en geen 4-kaart major: 1SA (6–9).'},
+    {o:'1♣', p:8,  ans:'2♣', why:'Met 5+ ♣ steun en 6–9 punten: 2♣.'},
+    {o:'1♣', p:10, ans:'3♣', why:'Met 5+ ♣ steun en 10–11 punten: 3♣.'},
+    {o:'1♣', p:7,  ans:'1♦', why:'Geen 4-kaart major, niet evenwichtig en geen goed steunbod: 1♦.'},
+
+    {o:'1♦', p:8,  ans:'1♥', why:'Met 4+ ♥ bied je 1♥.'},
+    {o:'1♦', p:7,  ans:'1♠', why:'Met 4+ ♠ bied je 1♠.'},
+    {o:'1♦', p:6,  ans:'1SA', why:'Evenwichtig zonder 4-kaart major: 1SA (6–9).'},
+    {o:'1♦', p:9,  ans:'1SA', why:'Evenwichtig zonder 4-kaart major: 1SA (6–9).'},
+    {o:'1♦', p:8,  ans:'2♦', why:'Met 4+ ♦ steun en 6–9 punten: 2♦.'},
+    {o:'1♦', p:11, ans:'3♦', why:'Met 5+ ♦ steun, 10–11 punten en onevenwichtig: 3♦.'},
+    {o:'1♦', p:7,  ans:'pas', why:'Met 6–9 punten mag 2♣ hier niet (dat toont 10+). Zonder 4-kaart major, zonder 4+ ♦ en niet evenwichtig: pas.'}
+  ];
+
+  const allBids = ['pas','1♥','1♠','1SA','1♦','2♣','2♦','3♣','3♦','2SA','3SA'];
+
+  const qTitle = document.getElementById('qTitle');
+  const qHint  = document.getElementById('qHint');
+  const choicesEl = document.getElementById('choices');
+  const fb = document.getElementById('fb');
+  const scorePill = document.getElementById('scorePill');
+
+  const startBtn = document.getElementById('startBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const fAll = document.getElementById('fAll');
+  const fC = document.getElementById('fC');
+  const fD = document.getElementById('fD');
+
+  const drillBtn = document.getElementById('drillBtn');
+  const drillPill = document.getElementById('drillPill');
+
+  const modeMC = document.getElementById('modeMC');
+  const modeOpen = document.getElementById('modeOpen');
+  const openBlock = document.getElementById('openAnswerBlock');
+  const openInput = document.getElementById('openInput');
+  const checkOpenBtn = document.getElementById('checkOpenBtn');
+
+  let filter = 'ALL';
+  let answerMode = 'MC';
+  let current = null;
+  let answered = false;
+  let score = 0;
+  let total = 0;
+
+  let drillActive = false;
+  let drillLeft = 0;
+  let drillScore = 0;
+
+  function setFilter(f){
+    filter = f;
+    fAll.setAttribute('aria-pressed', f==='ALL');
+    fC.setAttribute('aria-pressed', f==='C');
+    fD.setAttribute('aria-pressed', f==='D');
+    [fAll,fC,fD].forEach(b => b.style.borderColor = '#d9dde3');
+    (f==='ALL'?fAll:(f==='C'?fC:fD)).style.borderColor = '#b7c0cc';
+  }
+
+  function setAnswerMode(mode){
+    answerMode = mode;
+    modeMC.setAttribute('aria-pressed', mode==='MC');
+    modeOpen.setAttribute('aria-pressed', mode==='OPEN');
+    modeMC.style.borderColor = (mode==='MC') ? '#b7c0cc' : '#d9dde3';
+    modeOpen.style.borderColor = (mode==='OPEN') ? '#b7c0cc' : '#d9dde3';
+  }
+
+  function pool(){
+    if(filter==='C') return bank.filter(x => x.o==='1♣');
+    if(filter==='D') return bank.filter(x => x.o==='1♦');
+    return bank;
+  }
+
+  function pickQuestion(){
+    const p = pool();
+    return p[Math.floor(Math.random()*p.length)];
+  }
+
+  const SUITS = ['s','h','d','c'];
+  const SUIT_ICON = { s:'♠', h:'♥', d:'♦', c:'♣' };
+  const HCP = { A:4, K:3, Q:2, J:1 };
+  const ALL_RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+
+  function isBalancedFromLengths(s,h,d,c){
+    const lens = [s,h,d,c].slice().sort((a,b)=>b-a);
+    const key = lens.join('-');
+    return key === '4-3-3-3' || key === '4-4-3-2' || key === '5-3-3-2';
+  }
+
+  function calcHCP(hand){
+    let p = 0;
+    for(const u of SUITS){
+      for(const r of hand[u]) p += (HCP[r] || 0);
+    }
+    return p;
+  }
+
+  function rankToNL(r){
+    if(r==='A') return 'A';
+    if(r==='K') return 'H';
+    if(r==='Q') return 'V';
+    if(r==='J') return 'B';
+    if(r==='T') return '10';
+    return r;
+  }
+
+  function generateRandomHandWithHCP(target){
+    const deck = [];
+    for(const u of SUITS){
+      for(const r of ALL_RANKS) deck.push({u,r});
+    }
+
+    const maxTries = 2500;
+    for(let t=0;t<maxTries;t++){
+      const shuffled = deck.slice().sort(()=>Math.random()-0.5);
+      const cards = shuffled.slice(0,13);
+      const hand = {s:[],h:[],d:[],c:[]};
+      for(const card of cards) hand[card.u].push(card.r);
+      if(calcHCP(hand)===target) return hand;
+    }
+    return null;
+  }
+
+  function evaluateAnswerFromHand(hand, opening){
+    const hcp = calcHCP(hand);
+    const len = { s:hand.s.length, h:hand.h.length, d:hand.d.length, c:hand.c.length };
+    const balanced = isBalancedFromLengths(len.s,len.h,len.d,len.c);
+
+    if(hcp<=5) return 'pas';
+    if(len.h>=4) return '1♥';
+    if(len.s>=4) return '1♠';
+
+    if(opening==='1♦'){
+      if(!balanced && hcp>=10 && hcp<=11 && len.d>=5) return '3♦';
+      if(hcp>=6 && hcp<=9 && len.d>=4) return '2♦';
+    }
+
+    if(opening==='1♣'){
+      if(!balanced && len.c>=5){
+        if(hcp>=10 && hcp<=11) return '3♣';
+        if(hcp>=6 && hcp<=9) return '2♣';
+      }
+    }
+
+    if(balanced){
+      if(opening==='1♣'){
+        if(len.c>=4){
+          if(hcp>=12) return '3SA';
+          if(hcp>=10 && hcp<=11) return '2SA';
+          if(hcp>=6 && hcp<=9) return '1SA';
+        }
+      }
+      if(opening==='1♦'){
+        if(hcp>=6 && hcp<=9) return '1SA';
+        if(len.d>=4){
+          if(hcp>=12) return '3SA';
+          if(hcp>=10 && hcp<=11) return '2SA';
+        }
+      }
+    }
+
+    if(opening==='1♣') return '1♦';
+
+    if(opening==='1♦'){
+      // 2♣ op 2-niveau belooft 10+ punten (dus NIET met 6–9)
+      if(!balanced && len.c>=5 && hcp>=10) return '2♣';
+
+      // SA alleen bij evenwichtig
+      if(balanced && hcp>=6 && hcp<=9) return '1SA';
+
+      // Geen passend bod volgens dit schema
+      return 'pas';
+    }
+
+    return 'pas';
+  }
+
+  function generateHandFromQuestion(q){
+    const tries = 3500;
+    for(let i=0;i<tries;i++){
+      const hand = generateRandomHandWithHCP(q.p);
+      if(!hand) continue;
+      const bid = evaluateAnswerFromHand(hand, q.o);
+      if(bid===q.ans) return hand;
+    }
+    return null;
+  }
+
+  function handLine(q){
+    const hand = q._hand;
+    if(!hand){
+      return '<div><b>Opening:</b> ' + colorSuitsHTML(q.o) + ' — ' +
+        '<span style="background:#1f8470; color:#fff; padding:4px 10px; border-radius:999px; font-size:13px;">' + q.p + ' punten</span>' +
+        '<div style="margin-top:6px; color:#9b1c1c; font-size:13px;">Kon geen passende hand vinden. Klik nog eens op Volgende.</div></div>';
+    }
+
+    const suitBlock = (u) => {
+      const order = new Map(ALL_RANKS.map((r,i)=>[r,i]));
+      const ranksSorted = hand[u].slice().sort((a,b)=>order.get(a)-order.get(b));
+      const icon = (u==='h' || u==='d')
+        ? '<span class="suit red">' + SUIT_ICON[u] + '</span>'
+        : '<span class="suit">' + SUIT_ICON[u] + '</span>';
+      const suitClass = (u==='h' || u==='d') ? 'red' : '';
+
+      const chips = ranksSorted.map(r => {
+        const rr = rankToNL(r);
+        const ss = (u==='h' || u==='d')
+          ? '<span class="cardSuit red">' + SUIT_ICON[u] + '</span>'
+          : '<span class="cardSuit">' + SUIT_ICON[u] + '</span>';
+        return '<div class="cardChip"><div class="cardRank ' + suitClass + '">' + rr + '</div>' + ss + '</div>';
+      }).join('');
+
+      return '<div style="background:#fff; border:1px solid #d9dde3; border-radius:10px; padding:10px; text-align:center;">' +
+        icon + ' <b>' + hand[u].length + '</b>' +
+        '<div class="cardRow">' + chips + '</div>' +
+      '</div>';
+    };
+
+    return '<div style="display:grid; gap:8px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
+        '<span><b>Opening:</b> ' + colorSuitsHTML(q.o) + '</span>' +
+        '<span style="background:#1f8470; color:#fff; padding:4px 10px; border-radius:999px; font-size:13px; white-space:nowrap;">' +
+          q.p + ' punten' +
+        '</span>' +
+      '</div>' +
+      '<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px;">' +
+        suitBlock('s') + suitBlock('h') + suitBlock('d') + suitBlock('c') +
+      '</div>' +
+    '</div>';
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function makeChoices(q){
+    const distractors = allBids.filter(b => b!==q.ans);
+    return shuffle([q.ans, ...shuffle(distractors).slice(0,3)]);
+  }
+
+  // Open antwoorden: varianten accepteren (ook "1h" zonder spatie)
+  function parseBid(input){
+    if(input == null) return null;
+    let t = String(input).trim().toLowerCase();
+    if(!t) return null;
+
+    // maak het simpel: laat alleen letters/cijfers/spaties/symbolen over
+    t = t
+      .replace(/\./g,' ')
+      .replace(/,/g,' ')
+      .replace(/-/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    // pas
+    if(['p','pas','pass'].includes(t)) return 'pas';
+
+    // niveau: eerst direct patroon "1h" / "2k" / "3r" / "4s" / "1sa" / "2nt"
+    // (dit lost het woord-boundary probleem op)
+    let m = t.match(/^\s*([1-7])\s*(sa|nt|h|s|r|k|\u2665|\u2660|\u2666|\u2663)\b/);
+    if(m){
+      const level = m[1];
+      const x = m[2];
+      if(x==='sa' || x==='nt') return level + 'SA';
+      if(x==='h' || x==='♥' || x==='\u2665') return level + '♥';
+      if(x==='s' || x==='♠' || x==='\u2660') return level + '♠';
+      if(x==='r' || x==='♦' || x==='\u2666') return level + '♦';
+      if(x==='k' || x==='♣' || x==='\u2663') return level + '♣';
+    }
+
+    // anders: zoek level los in de tekst
+    const lm = t.match(/\b([1-7])\b/);
+    const level = lm ? lm[1] : null;
+    if(!level) return null;
+
+    const has = (re) => re.test(t);
+
+    // SA / NT
+    if(has(/\b(sa|nt|notrump|no trump|sans|zsa)\b/) || has(new RegExp('\\b'+level+'\\s*(sa|nt)\\b'))){
+      return level + 'SA';
+    }
+
+    // Kleuren (ook woorden)
+    if(has(/\b(h|ha|hart|harten)\b/) || t.includes('♥')) return level + '♥';
+    if(has(/\b(s|schop|schoppen|spade|spades)\b/) || t.includes('♠')) return level + '♠';
+    if(has(/\b(r|ru|ruit|ruiten|diamond|diamonds)\b/) || t.includes('♦')) return level + '♦';
+    if(has(/\b(k|kl|klaver|klaveren|club|clubs)\b/) || t.includes('♣')) return level + '♣';
+
+    return null;
+  }
+
+  function renderQuestion(q){
+    current = q;
+    answered = false;
+
+    current._hand = generateHandFromQuestion(current);
+
+    qTitle.innerHTML = handLine(current);
+    qHint.textContent = 'Wat bied je als antwoord?';
+    fb.textContent = '';
+
+    choicesEl.innerHTML = '';
+    openInput.value = '';
+    openInput.disabled = false;
+    checkOpenBtn.disabled = false;
+
+    if(answerMode === 'MC'){
+      choicesEl.style.display = 'grid';
+      openBlock.style.display = 'none';
+
+      const opts = makeChoices(q);
+      opts.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = colorSuitsHTML(t);
+        b.addEventListener('click', () => onAnswer(t));
+        choicesEl.appendChild(b);
+      });
+    } else {
+      choicesEl.style.display = 'none';
+      openBlock.style.display = 'flex';
+      setTimeout(() => openInput.focus(), 0);
+    }
+
+    nextBtn.disabled = true;
+    resetBtn.disabled = false;
+  }
+
+  function updateScore(){
+    scorePill.textContent = 'Score: ' + score + '/' + total;
+  }
+
+  function endDrillIfNeeded(){
+    if(!drillActive) return;
+    if(drillLeft<=0){
+      drillActive = false;
+      drillPill.textContent = 'Drill klaar: ' + drillScore + '/10';
+      startBtn.disabled = false;
+      nextBtn.disabled = true;
+      return;
+    }
+    drillPill.textContent = 'Drill: nog ' + drillLeft + ' ' + (drillLeft===1 ? 'vraag' : 'vragen');
+  }
+
+  function lockInputs(){
+    [...choicesEl.querySelectorAll('button')].forEach(x => x.disabled = true);
+    openInput.disabled = true;
+    checkOpenBtn.disabled = true;
+  }
+
+  function onAnswer(chosen){
+    if(answered) return;
+    answered = true;
+
+    lockInputs();
+
+    total += 1;
+    const ok = (chosen === current.ans);
+    if(ok) score += 1;
+
+    if(drillActive){
+      if(ok) drillScore += 1;
+      drillLeft -= 1;
+    }
+
+    fb.innerHTML = ok
+      ? '<span class="ok">Goed.</span> Antwoord: <b>' + colorSuitsHTML(current.ans) + '</b>. ' + colorSuitsHTML(current.why)
+      : '<span class="no">Niet ideaal.</span> Beste is <b>' + colorSuitsHTML(current.ans) + '</b>. ' + colorSuitsHTML(current.why);
+
+    updateScore();
+
+    if(!drillActive){
+      nextBtn.disabled = false;
+    } else {
+      endDrillIfNeeded();
+      // In drill: wacht op klik op 'Volgende'
+      nextBtn.disabled = false;
+    }
+  }
+
+  function resetAll(){
+    score = 0; total = 0;
+    drillActive = false; drillLeft = 0; drillScore = 0;
+    drillPill.textContent = 'Drill: -';
+    updateScore();
+
+    qTitle.textContent = 'Klik op Start.';
+    qHint.textContent = 'Je ziet straks punten en echte kaarten. Kies dan het beste bod.';
+    fb.textContent = '';
+
+    choicesEl.innerHTML = '';
+    choicesEl.style.display = 'grid';
+    openBlock.style.display = 'none';
+    openInput.value = '';
+    openInput.disabled = false;
+    checkOpenBtn.disabled = false;
+
+    nextBtn.disabled = true;
+    resetBtn.disabled = true;
+    startBtn.disabled = false;
+  }
+
+  function assert(cond, msg){
+    if(!cond) throw new Error('Test faalde: ' + msg);
+  }
+
+  function runTests(){
+    const t1q = {o:'1♣', p:8, ans:'1♥'};
+    t1q._hand = generateHandFromQuestion(t1q);
+    assert(!!t1q._hand, 'generateHandFromQuestion moet een hand kunnen maken');
+    const count13 = t1q._hand.s.length + t1q._hand.h.length + t1q._hand.d.length + t1q._hand.c.length;
+    assert(count13 === 13, 'hand moet 13 kaarten hebben');
+    assert(calcHCP(t1q._hand) === 8, 'hand moet exact 8 HCP hebben');
+
+    const q = bank[0];
+    const opts = makeChoices(q);
+    assert(opts.includes(q.ans), 'makeChoices moet het juiste bod bevatten');
+    assert(opts.length === 4, 'makeChoices moet 4 opties geven');
+
+    setFilter('C');
+    assert(pool().every(x => x.o==='1♣'), 'Filter C moet alleen 1♣ vragen geven');
+    setFilter('D');
+    assert(pool().every(x => x.o==='1♦'), 'Filter D moet alleen 1♦ vragen geven');
+    setFilter('ALL');
+
+    const handNo1C = { s:['2','3'], h:['4','5'], d:['8','9','T'], c:['A','K','Q','7','6','5'] };
+    const bidNo1C = evaluateAnswerFromHand(handNo1C,'1♦');
+    assert(bidNo1C !== '1♣', 'Na 1♦ mag je geen 1♣ bieden');
+
+    const t0 = {o:'1♦', p:0, ans:'pas'};
+    t0._hand = generateHandFromQuestion(t0);
+    assert(!!t0._hand, '0 punten hand moet ook kunnen');
+    assert(calcHCP(t0._hand) === 0, '0 punten hand moet exact 0 HCP hebben');
+
+    const handUnbal7 = { s:['2','3'], h:['4','5','6'], d:['A','Q','J','8','9','T'], c:['7','8'] };
+    const b = evaluateAnswerFromHand(handUnbal7,'1♣');
+    assert(b !== '1SA', 'Onevenwichtig moet geen 1SA zijn');
+
+    const handBal7 = { s:['2','3','4'], h:['5','6','7'], d:['A','8','9'], c:['Q','J','T','9'] };
+    const b2 = evaluateAnswerFromHand(handBal7,'1♦');
+    assert(b2 === '1SA', 'Evenwichtig 6–9 moet 1SA zijn');
+
+    const hand2C = { s:['2','3'], h:['4','5'], d:['A','8','9','T'], c:['Q','J','7','8','9'] };
+    const b3 = evaluateAnswerFromHand(hand2C,'1♣');
+    assert(b3 === '2♣', 'Met 6–9 en 5+ ♣ (onevenwichtig) moet het 2♣ zijn');
+
+    const hand3D = { s:['2','3'], h:['4','5','6'], d:['A','K','Q','J','8','9'], c:['7','3'] };
+    const b4 = evaluateAnswerFromHand(hand3D,'1♦');
+    assert(b4 === '3♦', 'Met 10–11 en 5+ ♦ (onevenwichtig) moet het 3♦ zijn');
+
+    const testHCP = { s:['A'], h:['K'], d:['Q'], c:['J'] };
+    assert(calcHCP(testHCP) === 10, 'Puntentelling moet A=4, H=3, V=2, B=1 zijn');
+
+    // Open varianten (extra tests)
+    assert(parseBid('1h') === '1♥', '1h moet 1♥ zijn');
+    assert(parseBid('1H') === '1♥', '1H moet 1♥ zijn');
+    assert(parseBid('1 harten') === '1♥', '1 harten moet 1♥ zijn');
+    assert(parseBid('1s') === '1♠', '1s moet 1♠ zijn');
+    assert(parseBid('2k') === '2♣', '2k moet 2♣ zijn');
+    assert(parseBid('2r') === '2♦', '2r moet 2♦ zijn');
+    assert(parseBid('2 klaver') === '2♣', '2 klaver moet 2♣ zijn');
+    assert(parseBid('1sa') === '1SA', '1sa moet 1SA zijn');
+    assert(parseBid('pas') === 'pas', 'pas moet pas zijn');
+
+    // Extra test: na 1♦ met 6–9 en lange ♣ mag het geen 2♣ zijn
+    const handLongC7 = { s:['6','2'], h:['K','Q'], d:['Q','T','4'], c:['8','7','6','5','4','3'] };
+    const b5 = evaluateAnswerFromHand(handLongC7,'1♦');
+    assert(b5 !== '2♣', 'Met 6–9 en lange ♣ na 1♦ mag het geen 2♣ zijn');
+
+    console.log('Alle tests ok ✅');
+  }
+
+  fAll.addEventListener('click', () => setFilter('ALL'));
+  fC.addEventListener('click', () => setFilter('C'));
+  fD.addEventListener('click', () => setFilter('D'));
+
+  modeMC.addEventListener('click', () => { setAnswerMode('MC'); renderQuestion(pickQuestion()); });
+  modeOpen.addEventListener('click', () => { setAnswerMode('OPEN'); renderQuestion(pickQuestion()); });
+
+  startBtn.addEventListener('click', () => { renderQuestion(pickQuestion()); });
+  nextBtn.addEventListener('click', () => { renderQuestion(pickQuestion()); });
+  resetBtn.addEventListener('click', resetAll);
+
+  checkOpenBtn.addEventListener('click', () => {
+    if(answered) return;
+    const parsed = parseBid(openInput.value);
+    if(!parsed){
+      fb.innerHTML = '<span class="no">Niet herkend.</span> Typ bijv. <b>1h</b>, <b>1 harten</b>, <b>2 klaver</b>, <b>1SA</b> of <b>pas</b>.';
+      return;
+    }
+    onAnswer(parsed);
+  });
+
+  openInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      checkOpenBtn.click();
+    }
+  });
+
+  drillBtn.addEventListener('click', () => {
+    drillActive = true;
+    drillLeft = 10;
+    drillScore = 0;
+    drillPill.textContent = 'Drill: nog ' + drillLeft + ' ' + (drillLeft===1 ? 'vraag' : 'vragen');
+
+    startBtn.disabled = true;
+    nextBtn.disabled = true;
+    resetBtn.disabled = false;
+
+    renderQuestion(pickQuestion());
+  });
+
+  setFilter('ALL');
+  setAnswerMode('MC');
+  updateScore();
+  resetAll();
+
+  // Datum toevoegen (dag-maand-jaar)
+  const d = new Date();
+  const dag = String(d.getDate()).padStart(2,'0');
+  const maand = String(d.getMonth()+1).padStart(2,'0');
+  const jaar = d.getFullYear();
+  const buildDateEl = document.getElementById('buildDate');
+  if(buildDateEl){
+    buildDateEl.textContent = dag + '-' + maand + '-' + jaar;
+  }
+
+  try{ runTests(); } catch(e){ console.error(e); }
+})();
+</script>
+
+</body>
+</html>
